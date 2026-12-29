@@ -1,0 +1,343 @@
+// Create Credit Note — accounting document issued to a customer (no stock change).
+// Bill To customer, optional link to a sales invoice, line items, totals.
+import { useState, useMemo, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { FiArrowLeft, FiPlus, FiTrash2, FiUserPlus, FiSettings } from "react-icons/fi";
+import { useCustomers } from "../../customers/hooks/useCustomers";
+import { useProducts } from "../../products/hooks/useProducts";
+import { useOrders } from "../../orders/hooks/useOrders";
+import { useCreateCreditNote, useNextCreditNoteNumber } from "../hooks/useCreditNotes";
+import { useUI } from "../../../app/store/uiStore";
+import { Spinner, SearchableSelect } from "../../../components";
+import "../../orders/pages/SalesInvoiceCreate.css";
+
+const inr = (n) => `₹${(Number(n) || 0).toLocaleString("en-IN")}`;
+const GST_RATES = [0, 5, 12, 18, 28];
+
+function emptyLine() {
+  return { product: "", name: "", sku: "", hsn: "", quantity: 1, unit: "PCS", price: 0, discount: 0, gst: 0 };
+}
+
+export default function CreditNoteCreatePage() {
+  const navigate = useNavigate();
+  const { openPartyModal } = useUI();
+
+  const { data: customers = [], isLoading: cLoading } = useCustomers();
+  const { data: products = [], isLoading: pLoading } = useProducts();
+  const { data: nextNo } = useNextCreditNoteNumber();
+  const createNote = useCreateCreditNote();
+
+  const [customerId, setCustomerId] = useState("");
+  const [orderId, setOrderId] = useState("");
+  const [noteDate, setNoteDate] = useState(new Date().toISOString().split("T")[0]);
+  const [reason, setReason] = useState("");
+  const [lines, setLines] = useState([emptyLine()]);
+  const [notes, setNotes] = useState("");
+  const [showroom, setShowroom] = useState("");
+  const [error, setError] = useState("");
+
+  const selectedParty = useMemo(
+    () => customers.find((c) => c._id === customerId) || null,
+    [customers, customerId]
+  );
+
+  const { data: ordersData } = useOrders(customerId ? { customer: customerId, limit: 100 } : {});
+  const customerOrders = ordersData?.items || [];
+
+  // Prefill lines + showroom from the linked invoice.
+  useEffect(() => {
+    if (!orderId) return;
+    const o = customerOrders.find((x) => x._id === orderId);
+    if (!o) return;
+    if (o.showroom?._id || o.showroom) setShowroom(o.showroom?._id || o.showroom);
+    if (Array.isArray(o.items) && o.items.length) {
+      setLines(
+        o.items.map((it) => ({
+          product: it.product?._id || it.product || "",
+          name: it.name || it.product?.name || "",
+          sku: it.product?.sku || "",
+          hsn: it.hsn || it.product?.hsn || "",
+          unit: it.unit || it.product?.unit || "PCS",
+          quantity: it.quantity || 1,
+          price: it.price || 0,
+          discount: 0,
+          gst: it.gst || 0,
+        }))
+      );
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [orderId]);
+
+  function updateLine(i, patch) {
+    setLines((prev) => prev.map((l, idx) => (idx === i ? { ...l, ...patch } : l)));
+  }
+
+  function onPickProduct(i, productId) {
+    const p = products.find((x) => x._id === productId);
+    updateLine(i, {
+      product: productId,
+      name: p?.name || "",
+      sku: p?.sku || "",
+      hsn: p?.hsn || "",
+      unit: p?.unit || "PCS",
+      price: p?.sellingPrice || p?.mrp || 0,
+      gst: p?.gst || 0,
+    });
+  }
+
+  // Sales prices tax-inclusive (GST decomposed out).
+  const totals = useMemo(() => {
+    let subtotal = 0;
+    let discount = 0;
+    let tax = 0;
+    let qty = 0;
+    lines.forEach((l) => {
+      const base = (Number(l.price) || 0) * (Number(l.quantity) || 0);
+      const disc = Number(l.discount) || 0;
+      const net = Math.max(base - disc, 0);
+      const rate = Number(l.gst) || 0;
+      const taxable = rate > 0 ? net / (1 + rate / 100) : net;
+      subtotal += base;
+      discount += disc;
+      tax += net - taxable;
+      qty += Number(l.quantity) || 0;
+    });
+    return {
+      subtotal,
+      discount,
+      tax: Math.round(tax * 100) / 100,
+      qty,
+      grandTotal: Math.round(Math.max(subtotal - discount, 0) * 100) / 100,
+    };
+  }, [lines]);
+
+  async function handleSave() {
+    setError("");
+    if (!customerId) return setError("Please select a customer (Bill To).");
+    const validLines = lines.filter((l) => l.product || (l.name && l.name.trim()));
+    if (validLines.length === 0) return setError("Add at least one line item.");
+    try {
+      await createNote.mutateAsync({
+        customer: customerId,
+        showroom: showroom || undefined,
+        order: orderId || undefined,
+        noteDate,
+        reason: reason || undefined,
+        notes: notes || undefined,
+        items: validLines.map((l) => ({
+          product: l.product || undefined,
+          name: l.name,
+          hsn: l.hsn || undefined,
+          unit: l.unit || "PCS",
+          quantity: Number(l.quantity) || 1,
+          price: Number(l.price) || 0,
+          discount: Number(l.discount) || 0,
+          gst: Number(l.gst) || 0,
+        })),
+      });
+      navigate("/credit-notes");
+    } catch (err) {
+      setError(err.response?.data?.message || "Failed to create credit note.");
+    }
+  }
+
+  if (cLoading || pLoading) return <Spinner />;
+
+  return (
+    <div className="invoice-create-container">
+      <div className="invoice-top-bar">
+        <div className="invoice-top-left">
+          <button type="button" className="invoice-btn-exit" onClick={() => navigate("/credit-notes")}>
+            <FiArrowLeft />
+            <span>Exit</span>
+          </button>
+          <h1 className="invoice-title">Create Credit Note</h1>
+        </div>
+        <div className="invoice-top-right">
+          <button type="button" className="invoice-btn-save-new" onClick={() => navigate("/credit-notes")}>
+            Cancel
+          </button>
+          <button type="button" className="invoice-btn-save-primary" onClick={handleSave} disabled={createNote.isPending}>
+            {createNote.isPending ? "Saving..." : "Save"}
+          </button>
+        </div>
+      </div>
+
+      <main className="invoice-sheet">
+        {error && (
+          <div style={{ background: "#fef2f2", color: "#b91c1c", padding: "10px 16px", borderRadius: 8, marginBottom: 12, fontWeight: 600 }}>
+            {error}
+          </div>
+        )}
+
+        <div className="invoice-meta-grid">
+          <div className="invoice-bill-to-box">
+            <div className="invoice-box-label">Bill To (Customer)</div>
+            {selectedParty ? (
+              <div style={{ border: "1px solid #e5dcc4", background: "#faf7ef", borderRadius: 12, padding: 16, display: "flex", flexDirection: "column", gap: 6 }}>
+                <div style={{ fontSize: "1.05rem", fontWeight: 800, color: "#1c1b17" }}>{selectedParty.name}</div>
+                <div style={{ fontSize: "0.85rem", color: "#6b6352" }}>
+                  {selectedParty.mobile || "—"} | GSTIN: {selectedParty.gstin || "Unregistered"}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => { setCustomerId(""); setOrderId(""); }}
+                  style={{ alignSelf: "flex-start", marginTop: 2, background: "none", border: "none", color: "#c68629", fontWeight: 600, fontSize: "0.85rem", cursor: "pointer", padding: 0 }}
+                >
+                  Change Customer
+                </button>
+              </div>
+            ) : (
+              <>
+                <div style={{ marginBottom: 10 }}>
+                  <SearchableSelect
+                    className="invoice-meta-select"
+                    value={customerId}
+                    onChange={setCustomerId}
+                    placeholder="Search a customer..."
+                    options={customers.map((c) => ({ value: c._id, label: c.name, sub: c.mobile }))}
+                  />
+                </div>
+                <button type="button" className="invoice-party-dashed-btn" onClick={() => openPartyModal && openPartyModal()}>
+                  <FiUserPlus />
+                  <span>+ Add Party</span>
+                </button>
+              </>
+            )}
+          </div>
+
+          <div className="invoice-details-box">
+            <div className="invoice-details-header">
+              <FiSettings />
+              <span style={{ fontWeight: 700 }}>Credit Note Details</span>
+            </div>
+            <div className="invoice-details-grid">
+              <div className="invoice-meta-field">
+                <label className="invoice-meta-label">Credit Note No.</label>
+                <input className="invoice-meta-input" value={nextNo || "…"} readOnly />
+              </div>
+              <div className="invoice-meta-field">
+                <label className="invoice-meta-label">Credit Note Date</label>
+                <input type="date" className="invoice-meta-input" value={noteDate} onChange={(e) => setNoteDate(e.target.value)} />
+              </div>
+              <div className="invoice-meta-field" style={{ gridColumn: "1 / -1" }}>
+                <label className="invoice-meta-label">Link to Invoice</label>
+                <select className="invoice-meta-select" value={orderId} onChange={(e) => setOrderId(e.target.value)} disabled={!customerId}>
+                  <option value="">{customerId ? "Select a sales invoice (optional)" : "Select a customer first"}</option>
+                  {customerOrders.map((o) => (
+                    <option key={o._id} value={o._id}>{o.number} — {inr(o.grandTotal)}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="invoice-meta-field" style={{ gridColumn: "1 / -1" }}>
+                <label className="invoice-meta-label">Reason</label>
+                <input className="invoice-meta-input" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Returned goods / Overcharge" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Items */}
+        <div className="invoice-table-wrap">
+          <table className="invoice-table">
+            <thead>
+              <tr>
+                <th style={{ width: 40 }}>#</th>
+                <th>Items</th>
+                <th style={{ width: 90 }}>HSN</th>
+                <th style={{ width: 80 }}>Qty</th>
+                <th style={{ width: 110 }}>Price/Item (₹)</th>
+                <th style={{ width: 100 }}>Discount</th>
+                <th style={{ width: 90 }}>Tax</th>
+                <th style={{ width: 120, textAlign: "right" }}>Amount (₹)</th>
+                <th style={{ width: 40 }}></th>
+              </tr>
+            </thead>
+            <tbody>
+              {lines.map((l, i) => {
+                const base = (Number(l.price) || 0) * (Number(l.quantity) || 0);
+                const amount = Math.max(base - (Number(l.discount) || 0), 0);
+                return (
+                  <tr key={i}>
+                    <td>{i + 1}</td>
+                    <td style={{ minWidth: 200 }}>
+                      <SearchableSelect
+                        className="invoice-item-input"
+                        value={l.product}
+                        onChange={(val) => onPickProduct(i, val)}
+                        placeholder="Search product..."
+                        clearable
+                        options={products.map((p) => ({
+                          value: p._id,
+                          label: p.name,
+                          sub: [p.sku, p.brand?.name].filter(Boolean).join(" · "),
+                        }))}
+                      />
+                    </td>
+                    <td><input className="invoice-item-input" value={l.hsn} onChange={(e) => updateLine(i, { hsn: e.target.value })} /></td>
+                    <td><input type="number" min="0" className="invoice-item-input" value={l.quantity} onChange={(e) => updateLine(i, { quantity: e.target.value })} /></td>
+                    <td><input type="number" min="0" className="invoice-item-input" value={l.price} onChange={(e) => updateLine(i, { price: e.target.value })} /></td>
+                    <td><input type="number" min="0" className="invoice-item-input" value={l.discount} onChange={(e) => updateLine(i, { discount: e.target.value })} /></td>
+                    <td>
+                      <select className="invoice-item-input" value={l.gst} onChange={(e) => updateLine(i, { gst: e.target.value })}>
+                        {GST_RATES.map((g) => <option key={g} value={g}>{g}%</option>)}
+                      </select>
+                    </td>
+                    <td style={{ textAlign: "right", fontWeight: 700 }}>{inr(amount)}</td>
+                    <td>
+                      {lines.length > 1 && (
+                        <button type="button" className="invoice-btn-add-item" onClick={() => setLines(lines.filter((_, idx) => idx !== i))} title="Remove">
+                          <FiTrash2 />
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+              <tr className="invoice-table-subtotal-row">
+                <td colSpan={3}>Subtotal</td>
+                <td>{totals.qty}</td>
+                <td></td>
+                <td>{inr(totals.discount)}</td>
+                <td></td>
+                <td style={{ textAlign: "right" }}>{inr(totals.grandTotal)}</td>
+                <td></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div className="invoice-add-item-row">
+            <button type="button" className="invoice-btn-add-item" onClick={() => setLines([...lines, emptyLine()])}>
+              <FiPlus />
+              <span>+ Add Item</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="invoice-bottom-grid">
+          <div className="invoice-bottom-left">
+            <div className="invoice-meta-field">
+              <label className="invoice-meta-label">Add Notes</label>
+              <textarea rows={2} className="invoice-meta-input" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Notes..." />
+            </div>
+          </div>
+
+          <div className="invoice-financials-card">
+            <div className="invoice-calc-row">
+              <span>Taxable Amount</span>
+              <strong>{inr(Math.max(totals.subtotal - totals.discount - totals.tax, 0))}</strong>
+            </div>
+            <div className="invoice-calc-row">
+              <span>Total GST</span>
+              <strong>{inr(totals.tax)}</strong>
+            </div>
+            <div className="invoice-calc-row invoice-calc-grand-total">
+              <span>Total Amount</span>
+              <span>{inr(totals.grandTotal)}</span>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}

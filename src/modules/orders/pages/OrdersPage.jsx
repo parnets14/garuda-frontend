@@ -3,20 +3,33 @@
 // filter + pagination all hit the backend.
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { FiFileText, FiCheckCircle, FiAlertCircle, FiXCircle, FiSearch, FiChevronLeft, FiChevronRight } from "react-icons/fi";
-import { PageHeader, Card, Button, Spinner } from "../../../components";
+import {
+  FiFileText,
+  FiCheckCircle,
+  FiAlertCircle,
+  FiXCircle,
+  FiSearch,
+  FiChevronLeft,
+  FiChevronRight,
+  FiEye,
+  FiPrinter,
+  FiX,
+  FiSlash,
+} from "react-icons/fi";
+import { PageHeader, Card, Button, Spinner, ExportButton } from "../../../components";
 import { usePermissions } from "../../../app/store/permissionStore";
-import { useOrders, useOrderStats } from "../hooks/useOrders";
+import { useOrders, useOrderStats, useOrderStatus } from "../hooks/useOrders";
 import "./OrdersPage.css";
 
 const inr = (n) => `₹${(Number(n) || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 // Date range presets → ISO `from` value.
 const RANGES = [
-  { label: "Last 30 Days", days: 30 },
-  { label: "Last 90 Days", days: 90 },
-  { label: "Last 365 Days", days: 365 },
-  { label: "All Time", days: null },
+  { label: "Last 30 Days", value: "30" },
+  { label: "Last 90 Days", value: "90" },
+  { label: "Last 365 Days", value: "365" },
+  { label: "All Time", value: "all" },
+  { label: "Custom Range", value: "custom" },
 ];
 
 const STATUSES = [
@@ -28,6 +41,27 @@ const STATUSES = [
   { label: "Delivered", value: "delivered" },
   { label: "Cancelled", value: "cancelled" },
 ];
+
+// Payment buckets (computed server-side from grandTotal vs amountPaid).
+const PAYMENTS = [
+  { label: "All Payments", value: "" },
+  { label: "Paid", value: "paid" },
+  { label: "Partially Paid", value: "partial" },
+  { label: "Unpaid", value: "unpaid" },
+];
+
+const EXPORT_COLUMNS = [
+  { header: "Date", value: (r) => new Date(r.createdAt).toLocaleDateString("en-IN") },
+  { header: "Invoice Number", value: (r) => r.number || "" },
+  { header: "Party Name", value: (r) => r.customer?.name || "" },
+  { header: "Amount", value: (r) => r.grandTotal ?? 0 },
+  { header: "Amount Paid", value: (r) => r.amountPaid ?? 0 },
+  { header: "Balance", value: (r) => Math.max((r.grandTotal || 0) - (r.amountPaid || 0), 0) },
+  { header: "Status", value: (r) => r.status || "" },
+];
+
+// Backend allows cancelling only from these states (see orderController transitions).
+const CANCELLABLE = ["new", "confirmed", "processing"];
 
 function payInfo(o) {
   if (o.status === "cancelled") return { label: "Cancelled", tone: "cancelled" };
@@ -49,8 +83,11 @@ export function OrdersPage() {
   const navigate = useNavigate();
   const { hasPermission } = usePermissions();
 
-  const [rangeDays, setRangeDays] = useState(365);
+  const [rangeKey, setRangeKey] = useState("365"); // "30" | "90" | "365" | "all" | "custom"
+  const [customFrom, setCustomFrom] = useState(""); // yyyy-mm-dd
+  const [customTo, setCustomTo] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
+  const [paymentFilter, setPaymentFilter] = useState("");
   const [searchInput, setSearchInput] = useState("");
   const [q, setQ] = useState("");        // debounced search term sent to backend
   const [page, setPage] = useState(1);
@@ -63,21 +100,64 @@ export function OrdersPage() {
   }, [searchInput]);
 
   // Reset to page 1 when filters change.
-  useEffect(() => { setPage(1); }, [rangeDays, statusFilter]);
+  useEffect(() => { setPage(1); }, [rangeKey, customFrom, customTo, statusFilter, paymentFilter]);
 
   // Shared filter params for both list + stats. MEMOIZED so the `from` timestamp
   // is stable across renders — otherwise the query key changes every render and
   // React Query refetches forever ("Loading..." never ends).
-  const filterParams = useMemo(() => ({
-    from: fromDate(rangeDays),
-    status: statusFilter || undefined,
-    q: q || undefined,
-  }), [rangeDays, statusFilter, q]);
+  const filterParams = useMemo(() => {
+    // Custom range uses the picked dates; presets compute `from` from today.
+    let from;
+    let to;
+    if (rangeKey === "custom") {
+      from = customFrom ? new Date(`${customFrom}T00:00:00`).toISOString() : undefined;
+      to = customTo ? new Date(`${customTo}T00:00:00`).toISOString() : undefined;
+    } else if (rangeKey !== "all") {
+      from = fromDate(Number(rangeKey));
+    }
+    return {
+      from,
+      to,
+      status: statusFilter || undefined,
+      payment: paymentFilter || undefined,
+      q: q || undefined,
+    };
+  }, [rangeKey, customFrom, customTo, statusFilter, paymentFilter, q]);
+
+  // Any non-default filter active? (used to show the Clear button)
+  const filtersActive = Boolean(
+    statusFilter || paymentFilter || q || rangeKey !== "365" || customFrom || customTo
+  );
+
+  function clearFilters() {
+    setStatusFilter("");
+    setPaymentFilter("");
+    setSearchInput("");
+    setQ("");
+    setRangeKey("365");
+    setCustomFrom("");
+    setCustomTo("");
+    setPage(1);
+  }
+
+  // Cancel an invoice (releases any reserved stock on the backend).
+  async function cancelOrder(o) {
+    const ok = window.confirm(
+      `Cancel invoice ${o.number}?\n\nThis marks it cancelled and releases any reserved stock. This cannot be undone.`
+    );
+    if (!ok) return;
+    try {
+      await orderStatus.mutateAsync({ id: o._id, action: "cancel" });
+    } catch (err) {
+      alert(err.response?.data?.message || "Could not cancel this invoice.");
+    }
+  }
 
   const listParams = useMemo(() => ({ ...filterParams, page, limit }), [filterParams, page]);
 
   const { data: listData, isLoading, isError } = useOrders(listParams);
   const { data: stats } = useOrderStats(filterParams);
+  const orderStatus = useOrderStatus();
 
   const orders = listData?.items || [];
   const total = listData?.total || 0;
@@ -91,9 +171,12 @@ export function OrdersPage() {
         title="Sales Invoices"
         subtitle="All sales orders and their payment status"
         actions={
-          hasPermission("orders.create") && (
-            <Button onClick={() => navigate("/orders/create")}>+ Create Sales Invoice</Button>
-          )
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <ExportButton rows={orders} columns={EXPORT_COLUMNS} filename="sales-invoices.csv" />
+            {hasPermission("orders.create") && (
+              <Button onClick={() => navigate("/orders/create")}>+ Create Sales Invoice</Button>
+            )}
+          </div>
         }
       />
 
@@ -136,11 +219,48 @@ export function OrdersPage() {
         </select>
         <select
           className="sales-range"
-          value={rangeDays ?? "all"}
-          onChange={(e) => setRangeDays(e.target.value === "all" ? null : Number(e.target.value))}
+          value={paymentFilter}
+          onChange={(e) => setPaymentFilter(e.target.value)}
         >
-          {RANGES.map((r) => <option key={r.label} value={r.days ?? "all"}>{r.label}</option>)}
+          {PAYMENTS.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
         </select>
+        <select
+          className="sales-range"
+          value={rangeKey}
+          onChange={(e) => setRangeKey(e.target.value)}
+        >
+          {RANGES.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
+        </select>
+
+        {/* Custom From / To date pickers (only for "Custom Range") */}
+        {rangeKey === "custom" && (
+          <div className="sales-daterange">
+            <label>
+              <span>From</span>
+              <input
+                type="date"
+                value={customFrom}
+                max={customTo || undefined}
+                onChange={(e) => setCustomFrom(e.target.value)}
+              />
+            </label>
+            <label>
+              <span>To</span>
+              <input
+                type="date"
+                value={customTo}
+                min={customFrom || undefined}
+                onChange={(e) => setCustomTo(e.target.value)}
+              />
+            </label>
+          </div>
+        )}
+
+        {filtersActive && (
+          <button type="button" className="sales-clear" onClick={clearFilters} title="Clear all filters">
+            <FiX /> Clear
+          </button>
+        )}
       </div>
 
       {isLoading ? (
@@ -182,7 +302,37 @@ export function OrdersPage() {
                           )}
                         </td>
                         <td><span className={`sales-status sales-status--${pi.tone}`}>{pi.label}</span></td>
-                        <td style={{ textAlign: "right", color: "var(--color-text-muted)" }}>›</td>
+                        <td style={{ textAlign: "right" }} onClick={(e) => e.stopPropagation()}>
+                          <div style={{ display: "inline-flex", gap: 6 }}>
+                            <button
+                              type="button"
+                              className="sales-rowbtn"
+                              title="View invoice"
+                              onClick={() => navigate(`/orders/${o._id}/invoice`)}
+                            >
+                              <FiEye /> View
+                            </button>
+                            <button
+                              type="button"
+                              className="sales-rowbtn"
+                              title="Open and print"
+                              onClick={() => navigate(`/orders/${o._id}/invoice`)}
+                            >
+                              <FiPrinter />
+                            </button>
+                            {hasPermission("orders.edit") && CANCELLABLE.includes(o.status) && (
+                              <button
+                                type="button"
+                                className="sales-rowbtn sales-rowbtn--danger"
+                                title="Cancel this invoice"
+                                disabled={orderStatus.isPending}
+                                onClick={() => cancelOrder(o)}
+                              >
+                                <FiSlash /> Cancel
+                              </button>
+                            )}
+                          </div>
+                        </td>
                       </tr>
                     );
                   })

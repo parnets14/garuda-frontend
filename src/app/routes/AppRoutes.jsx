@@ -21,6 +21,8 @@ import AccountAuthPage from "../../modules/storefront/pages/AccountAuthPage";
 import AccountPage from "../../modules/storefront/pages/AccountPage";
 import CheckoutPage from "../../modules/storefront/pages/CheckoutPage";
 import AboutPage from "../../modules/storefront/pages/AboutPage";
+import PrivacyPolicyPage from "../../modules/storefront/pages/PrivacyPolicyPage";
+import TermsPage from "../../modules/storefront/pages/TermsPage";
 import ContactPage from "../../modules/storefront/pages/ContactPage";
 
 // Showrooms (Sprint 1)
@@ -49,6 +51,7 @@ import CustomerDetailPage from "../../modules/customers/pages/CustomerDetailPage
 import LeadsPage from "../../modules/leads/pages/LeadsPage";
 import QuotationsPage from "../../modules/quotations/pages/QuotationsPage";
 import QuotationCreatePage from "../../modules/quotations/pages/QuotationCreatePage";
+import QuotationViewPage from "../../modules/quotations/pages/QuotationViewPage";
 import ProductsPage from "../../modules/products/pages/ProductsPage";
 import ProductCreatePage from "../../modules/products/pages/ProductCreatePage";
 import CategoriesPage from "../../modules/categories/pages/CategoriesPage";
@@ -70,14 +73,22 @@ import PaymentInPage from "../../modules/payments/pages/PaymentInPage";
 import DeliveriesPage from "../../modules/deliveries/pages/DeliveriesPage";
 // Sales sub-modules (scaffold)
 import SalesReturnPage from "../../modules/sales/pages/SalesReturnPage";
+import SalesReturnCreatePage from "../../modules/sales/pages/SalesReturnCreatePage";
+import SalesReturnViewPage from "../../modules/sales/pages/SalesReturnViewPage";
 import CreditNotePage from "../../modules/sales/pages/CreditNotePage";
+import CreditNoteCreatePage from "../../modules/sales/pages/CreditNoteCreatePage";
+import CreditNoteViewPage from "../../modules/sales/pages/CreditNoteViewPage";
 // Purchase module (scaffold)
 import PurchaseInvoicePage from "../../modules/purchases/pages/PurchaseInvoicePage";
 import PurchaseInvoiceCreatePage from "../../modules/purchases/pages/PurchaseInvoiceCreatePage";
 import PurchaseInvoiceViewPage from "../../modules/purchases/pages/PurchaseInvoiceViewPage";
 import PaymentOutPage from "../../modules/purchases/pages/PaymentOutPage";
+import PaymentOutCreatePage from "../../modules/purchases/pages/PaymentOutCreatePage";
 import PurchaseReturnPage from "../../modules/purchases/pages/PurchaseReturnPage";
+import PurchaseReturnCreatePage from "../../modules/purchases/pages/PurchaseReturnCreatePage";
 import DebitNotePage from "../../modules/purchases/pages/DebitNotePage";
+import DebitNoteCreatePage from "../../modules/purchases/pages/DebitNoteCreatePage";
+import DebitNoteViewPage from "../../modules/purchases/pages/DebitNoteViewPage";
 import ReportsPage from "../../modules/reports/pages/ReportsPage";
 import NotificationsPage from "../../modules/notifications/pages/NotificationsPage";
 import AuditLogsPage from "../../modules/audit-logs/pages/AuditLogsPage";
@@ -97,6 +108,8 @@ export function AppRoutes() {
         <Route path="/stores" element={<StoreLocatorPage />} />
         <Route path="/enquiry" element={<EnquiryPage />} />
         <Route path="/about" element={<AboutPage />} />
+        <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+        <Route path="/terms" element={<TermsPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/account/login" element={<AccountAuthPage />} />
         <Route path="/account" element={<AccountPage />} />
@@ -138,6 +151,7 @@ export function AppRoutes() {
         <Route path="/leads" element={<LeadsPage />} />
         <Route path="/quotations" element={<QuotationsPage />} />
         <Route path="/quotations/create" element={<QuotationCreatePage />} />
+        <Route path="/quotations/:id" element={<QuotationViewPage />} />
 
         {/* Catalogue */}
         <Route path="/products" element={<ProductsPage />} />
@@ -166,15 +180,23 @@ export function AppRoutes() {
 
         {/* Sales sub-modules */}
         <Route path="/sales-returns" element={<SalesReturnPage />} />
+        <Route path="/sales-returns/create" element={<SalesReturnCreatePage />} />
+        <Route path="/sales-returns/:id" element={<SalesReturnViewPage />} />
         <Route path="/credit-notes" element={<CreditNotePage />} />
+        <Route path="/credit-notes/create" element={<CreditNoteCreatePage />} />
+        <Route path="/credit-notes/:id" element={<CreditNoteViewPage />} />
 
         {/* Purchase module */}
         <Route path="/purchases" element={<PurchaseInvoicePage />} />
         <Route path="/purchases/create" element={<PurchaseInvoiceCreatePage />} />
         <Route path="/purchases/:id" element={<PurchaseInvoiceViewPage />} />
         <Route path="/payments-out" element={<PaymentOutPage />} />
+        <Route path="/payments-out/create" element={<PaymentOutCreatePage />} />
         <Route path="/purchase-returns" element={<PurchaseReturnPage />} />
+        <Route path="/purchase-returns/create" element={<PurchaseReturnCreatePage />} />
         <Route path="/debit-notes" element={<DebitNotePage />} />
+        <Route path="/debit-notes/create" element={<DebitNoteCreatePage />} />
+        <Route path="/debit-notes/:id" element={<DebitNoteViewPage />} />
         <Route path="/deliveries" element={<DeliveriesPage />} />
 
         {/* Insights (stubs) */}

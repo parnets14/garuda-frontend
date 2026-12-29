@@ -1,23 +1,15 @@
-// Top navigation bar: sidebar toggle, global search placeholder, and user menu.
+// Top navigation bar: just shows the signed-in user. Search + sidebar toggle removed;
+// logout now lives in the sidebar.
 import { useAuth } from "../../app/store/authStore";
-import { useUI } from "../../app/store/uiStore";
 import "./Topbar.css";
 
 export function Topbar() {
-  const { user, logout } = useAuth();
-  const { toggleSidebar } = useUI();
+  const { user } = useAuth();
 
   return (
     <header className="topbar">
-      <button className="topbar__toggle" onClick={toggleSidebar} aria-label="Toggle sidebar">
-        ☰
-      </button>
-      <input className="topbar__search" placeholder="Search customers, products, orders..." />
       <div className="topbar__right">
         <span className="topbar__user">{user?.name || "User"}</span>
-        <button className="topbar__logout" onClick={logout}>
-          Logout
-        </button>
       </div>
     </header>
   );

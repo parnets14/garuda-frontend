@@ -1,14 +1,27 @@
-// Sidebar navigation, driven by the shared navigation config and gated by the
+﻿// Sidebar navigation, driven by the shared navigation config and gated by the
 // user's permissions. An item is shown when it has no permission requirement or the
 // user has that permission. A group is hidden when none of its items are visible.
 import { useState } from "react";
 import { NavLink, useNavigate, useLocation } from "react-router-dom";
-import { FiChevronRight, FiChevronDown, FiPlus } from "react-icons/fi";
+import {
+  FiChevronRight,
+  FiChevronDown,
+  FiPlus,
+  FiLogOut,
+  FiUserPlus,
+  FiBox,
+  FiFileText,
+  FiEdit3,
+  FiDollarSign,
+  FiTruck,
+  FiShoppingCart,
+} from "react-icons/fi";
 import navigation from "../../app/routes/navigation";
 import { usePermissions } from "../../app/store/permissionStore";
 import { useUI } from "../../app/store/uiStore";
+import { useAuth } from "../../app/store/authStore";
 import { useCompany } from "../../app/store/companyStore";
-import logo from "../../assets/logo.png";
+import LogoPlaceholder from "../LogoPlaceholder";
 import "./Sidebar.css";
 
 export function Sidebar() {
@@ -16,6 +29,7 @@ export function Sidebar() {
   const location = useLocation();
   const { hasPermission } = usePermissions();
   const { openPartyModal, openItemModal } = useUI();
+  const { user, logout } = useAuth();
   const { company } = useCompany();
 
   const [openDropdown, setOpenDropdown] = useState(false);
@@ -52,16 +66,11 @@ export function Sidebar() {
         title="Click to Manage Business & Upload Logo"
       >
         <div className="mybillbook-brand__logo-wrap">
-          {/* Static Garuda logo in the sidebar (invoice/settings still use the dynamic one). */}
-          <img
-            className="mybillbook-brand__logo"
-            src={logo}
-            alt="Garuda"
-          />
+          <LogoPlaceholder height={38} radius={0} />
         </div>
         <div className="mybillbook-brand__info">
           <div className="mybillbook-brand__name" title={company.businessName}>
-            {company.businessName || "Garuda"}
+            {company.businessName || "ABC"}
           </div>
           {company.phone && (
             <div className="mybillbook-brand__phone">{company.phone}</div>
@@ -97,45 +106,45 @@ export function Sidebar() {
               onClick={() => { setOpenDropdown(false); openPartyModal(); }}
               style={{ fontWeight: 700, color: "#8a6016" }}
             >
-              👥 + Create Party (Customer / Supplier)
+<FiUserPlus style={{ verticalAlign: "-2px", marginRight: 6 }} /> + Create Party (Customer / Supplier)
             </button>
             <button
               type="button"
               onClick={() => { setOpenDropdown(false); openItemModal(); }}
               style={{ fontWeight: 700, color: "#8a6016" }}
             >
-              📦 + Create Item (Product / Service)
+<FiBox style={{ verticalAlign: "-2px", marginRight: 6 }} /> + Create Item (Product / Service)
             </button>
             <hr style={{ border: "none", borderTop: "1px solid #ede6d6", margin: "4px 0" }} />
             <button
               type="button"
               onClick={() => { navigate("/orders/create"); setOpenDropdown(false); }}
             >
-              📄 Sales Invoice (Tax Invoice)
+<FiFileText style={{ verticalAlign: "-2px", marginRight: 6 }} /> Sales Invoice (Tax Invoice)
             </button>
             <button
               type="button"
               onClick={() => { navigate("/quotations/create"); setOpenDropdown(false); }}
             >
-              📝 Quotation / Estimate
+<FiEdit3 style={{ verticalAlign: "-2px", marginRight: 6 }} /> Quotation / Estimate
             </button>
             <button
               type="button"
               onClick={() => { navigate("/payments"); setOpenDropdown(false); }}
             >
-              💳 Payment In (Collection)
+<FiDollarSign style={{ verticalAlign: "-2px", marginRight: 6 }} /> Payment In (Collection)
             </button>
             <button
               type="button"
               onClick={() => { navigate("/deliveries"); setOpenDropdown(false); }}
             >
-              🚚 Delivery Challan
+<FiTruck style={{ verticalAlign: "-2px", marginRight: 6 }} /> Delivery Challan
             </button>
             <button
               type="button"
               onClick={() => { navigate("/orders/create"); setOpenDropdown(false); }}
             >
-              🛒 POS Fast Billing
+<FiShoppingCart style={{ verticalAlign: "-2px", marginRight: 6 }} /> POS Fast Billing
             </button>
           </div>
         )}
@@ -245,6 +254,14 @@ export function Sidebar() {
           </div>
         ))}
       </nav>
+
+      {/* Footer: signed-in user + logout */}
+      <div className="mybillbook-sidebar__footer">
+        <button type="button" className="mybillbook-logout" onClick={logout}>
+          <FiLogOut className="mybillbook-icon" />
+          <span>Logout{user?.name ? ` (${user.name})` : ""}</span>
+        </button>
+      </div>
     </aside>
   );
 }

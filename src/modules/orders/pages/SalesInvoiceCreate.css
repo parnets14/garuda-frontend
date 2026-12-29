@@ -295,7 +295,9 @@
 .invoice-table-wrap {
   border: 1px solid #e5dcc4;
   border-radius: 10px;
-  overflow: hidden;
+  /* overflow: visible so SearchableSelect dropdowns inside table cells are not
+     clipped. The border-radius still shows because the table itself has no bg. */
+  overflow: visible;
 }
 
 .invoice-table {

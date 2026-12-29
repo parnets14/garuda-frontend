@@ -1,11 +1,22 @@
 /* Buttons */
 .btn {
+  /* inline-flex keeps an icon + label on ONE line (otherwise they wrap and the
+     button looks oversized). */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   padding: 8px 16px;
   border-radius: 6px;
   border: 1px solid transparent;
   font-size: 0.9rem;
+  line-height: 1.2;
   cursor: pointer;
   font-weight: 600;
+  white-space: nowrap;
+}
+.btn svg {
+  flex-shrink: 0;
 }
 
 .btn--primary {

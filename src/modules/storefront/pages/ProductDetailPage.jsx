@@ -9,6 +9,7 @@ import { useStore } from "../store/StoreProvider";
 import { useCustomerAuth } from "../store/CustomerAuthProvider";
 import ProductCard from "../components/ProductCard";
 import ReviewsTab from "../components/ReviewsTab";
+import { ProductDetailSkeleton } from "../components/Skeleton";
 import { imageUrl, formatINR, displayPrice } from "../utils";
 
 export function ProductDetailPage() {
@@ -27,7 +28,7 @@ export function ProductDetailPage() {
   const [enquiryDone, setEnquiryDone] = useState(false);
   const [enquiryErr, setEnquiryErr] = useState("");
 
-  if (isLoading) return <p style={{ padding: 40 }}>Loading...</p>;
+  if (isLoading) return <ProductDetailSkeleton />;
   if (isError || !data?.item) return <div className="sf-empty">Product not found.</div>;
 
   const product = data.item;

@@ -12,7 +12,7 @@ import {
 import { useCustomers } from "../../customers/hooks/useCustomers";
 import { useOutstanding, useSettlePayment } from "../hooks/usePayments";
 import { useUI } from "../../../app/store/uiStore";
-import { Spinner } from "../../../components";
+import { Spinner, SearchableSelect } from "../../../components";
 import "../../orders/pages/SalesInvoiceCreate.css";
 
 const inr = (n) => `₹${(Number(n) || 0).toLocaleString("en-IN")}`;
@@ -60,10 +60,15 @@ export function PaymentInPage() {
     setAmountReceived("");
   }, [customerId]);
 
-  // Auto-allocate the received amount across selected invoices, oldest first. If no
-  // invoices are explicitly selected yet, select from the top until the amount runs out.
-  function autoAllocate(received) {
-    let remaining = Number(received) || 0;
+  // Distribute the top "Amount Received" across open invoices, oldest first. Runs on
+  // amount OR invoice-list change so they never desync.
+  useEffect(() => {
+    const typed = Number(amountReceived);
+    if (!amountReceived || isNaN(typed) || typed <= 0) {
+      setAlloc({});
+      return;
+    }
+    let remaining = typed;
     const next = {};
     for (const inv of invoices) {
       if (remaining <= 0) {
@@ -75,26 +80,12 @@ export function PaymentInPage() {
       remaining -= pay;
     }
     setAlloc(next);
-  }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [amountReceived, invoices]);
 
   function onAmountReceivedChange(val) {
     setAmountReceived(val);
-    autoAllocate(val);
     if (error) setError("");
-  }
-
-  function toggleInvoice(inv) {
-    setAlloc((prev) => {
-      const cur = prev[inv._id] || { selected: false, amount: "" };
-      const selected = !cur.selected;
-      return {
-        ...prev,
-        [inv._id]: {
-          selected,
-          amount: selected ? String(inv.balance) : "",
-        },
-      };
-    });
   }
 
   function setInvoiceAmount(inv, value) {
@@ -194,38 +185,55 @@ export function PaymentInPage() {
           <div className="invoice-bill-to-box">
             <div className="invoice-box-label">Party Name</div>
             {selectedParty ? (
-              <div className="invoice-party-selected-card">
-                <div className="invoice-party-info-name">{selectedParty.name}</div>
-                <div className="invoice-party-info-sub">
+              <div
+                style={{
+                  border: "1px solid #e5dcc4",
+                  background: "#faf7ef",
+                  borderRadius: 12,
+                  padding: 16,
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 6,
+                }}
+              >
+                <div style={{ fontSize: "1.05rem", fontWeight: 800, color: "#1c1b17" }}>
+                  {selectedParty.name}
+                </div>
+                <div style={{ fontSize: "0.85rem", color: "#6b6352" }}>
                   {selectedParty.mobile || "—"}
                 </div>
-                <div style={{ marginTop: 6, fontWeight: 700, color: totalOutstanding > 0 ? "#dc2626" : "#16a34a" }}>
+                <div style={{ fontWeight: 700, color: totalOutstanding > 0 ? "#dc2626" : "#16a34a" }}>
                   Current Balance: {inr(totalOutstanding)}
                 </div>
                 <button
                   type="button"
-                  className="invoice-expandable-btn"
-                  style={{ marginTop: 4 }}
                   onClick={() => setCustomerId("")}
+                  style={{
+                    alignSelf: "flex-start",
+                    marginTop: 2,
+                    background: "none",
+                    border: "none",
+                    color: "#c68629",
+                    fontWeight: 600,
+                    fontSize: "0.85rem",
+                    cursor: "pointer",
+                    padding: 0,
+                  }}
                 >
                   Change Party
                 </button>
               </div>
             ) : (
               <>
-                <select
-                  className="invoice-meta-select"
-                  value={customerId}
-                  onChange={(e) => setCustomerId(e.target.value)}
-                  style={{ marginBottom: 10 }}
-                >
-                  <option value="">Select a party</option>
-                  {customers.map((c) => (
-                    <option key={c._id} value={c._id}>
-                      {c.name} ({c.mobile})
-                    </option>
-                  ))}
-                </select>
+                <div style={{ marginBottom: 10 }}>
+                  <SearchableSelect
+                    className="invoice-meta-select"
+                    value={customerId}
+                    onChange={setCustomerId}
+                    placeholder="Search a party..."
+                    options={customers.map((c) => ({ value: c._id, label: c.name, sub: c.mobile }))}
+                  />
+                </div>
                 <button
                   type="button"
                   className="invoice-party-dashed-btn"
@@ -350,7 +358,7 @@ export function PaymentInPage() {
                         <input
                           type="checkbox"
                           checked={a.selected}
-                          onChange={() => toggleInvoice(inv)}
+                          onChange={(e) => setInvoiceAmount(inv, e.target.checked ? String(inv.balance) : "")}
                         />
                       </td>
                       <td>{fmtDate(inv.createdAt)}</td>

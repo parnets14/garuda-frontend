@@ -15,7 +15,7 @@ import { useProducts } from "../../products/hooks/useProducts";
 import { useShowrooms } from "../../showrooms/hooks/useShowrooms";
 import { useCreatePurchase } from "../hooks/usePurchases";
 import { useUI } from "../../../app/store/uiStore";
-import { Spinner } from "../../../components";
+import { Spinner, SearchableSelect } from "../../../components";
 import "../../orders/pages/SalesInvoiceCreate.css";
 
 const inr = (n) => `₹${(Number(n) || 0).toLocaleString("en-IN")}`;
@@ -78,28 +78,30 @@ export default function PurchaseInvoiceCreatePage() {
   }
 
   const totals = useMemo(() => {
-    let subtotal = 0;
+    let subtotal = 0; // taxable (price x qty before tax)
     let discount = 0;
     let tax = 0;
     let qty = 0;
     lines.forEach((l) => {
       const base = (Number(l.price) || 0) * (Number(l.quantity) || 0);
       const disc = Number(l.discount) || 0;
-      const net = Math.max(base - disc, 0);
+      const taxable = Math.max(base - disc, 0);
       const rate = Number(l.gst) || 0;
-      const taxable = rate > 0 ? net / (1 + rate / 100) : net;
+      // Purchase rate is tax-exclusive: GST is ADDED on top of the taxable value.
       subtotal += base;
       discount += disc;
-      tax += net - taxable;
+      tax += (taxable * rate) / 100;
       qty += Number(l.quantity) || 0;
     });
-    const grandTotal = Math.max(subtotal - discount, 0);
+    const taxableAfterDisc = Math.max(subtotal - discount, 0);
+    const roundedTax = Math.round(tax * 100) / 100;
+    const grandTotal = Math.round((taxableAfterDisc + roundedTax) * 100) / 100;
     return {
       subtotal,
       discount,
-      tax: Math.round(tax * 100) / 100,
+      tax: roundedTax,
       qty,
-      grandTotal: Math.round(grandTotal * 100) / 100,
+      grandTotal,
     };
   }, [lines]);
 
@@ -180,28 +182,68 @@ export default function PurchaseInvoiceCreatePage() {
           <div className="invoice-bill-to-box">
             <div className="invoice-box-label">Bill From (Supplier)</div>
             {selectedSupplier ? (
-              <div className="invoice-party-selected-card">
-                <div className="invoice-party-info-name">{selectedSupplier.name}</div>
-                <div className="invoice-party-info-sub">
-                  {selectedSupplier.mobile || "—"} | GSTIN: {selectedSupplier.gstin || "Unregistered"}
+              <div
+                style={{
+                  border: "1px solid #e5dcc4",
+                  background: "#faf7ef",
+                  borderRadius: 12,
+                  padding: 16,
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 6,
+                }}
+              >
+                <div style={{ fontSize: "1.05rem", fontWeight: 800, color: "#1c1b17" }}>
+                  {selectedSupplier.name}
                 </div>
-                <button type="button" className="invoice-expandable-btn" style={{ marginTop: 6 }} onClick={() => setSupplierId("")}>
+                {selectedSupplier.mobile && (
+                  <div style={{ fontSize: "0.85rem", color: "#6b6352" }}>
+                    {selectedSupplier.mobile}
+                  </div>
+                )}
+                {selectedSupplier.gstin && (
+                  <div style={{ fontSize: "0.82rem", color: "#6b6352" }}>
+                    GSTIN: {selectedSupplier.gstin}
+                  </div>
+                )}
+                {selectedSupplier.address && (
+                  <div style={{ fontSize: "0.80rem", color: "#8a8372" }}>
+                    {[selectedSupplier.address, selectedSupplier.city, selectedSupplier.state].filter(Boolean).join(", ")}
+                  </div>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setSupplierId("")}
+                  style={{
+                    alignSelf: "flex-start",
+                    marginTop: 4,
+                    background: "none",
+                    border: "none",
+                    color: "#c68629",
+                    fontWeight: 600,
+                    fontSize: "0.85rem",
+                    cursor: "pointer",
+                    padding: 0,
+                  }}
+                >
                   Change Supplier
                 </button>
               </div>
             ) : (
               <>
-                <select
-                  className="invoice-meta-select"
-                  value={supplierId}
-                  onChange={(e) => setSupplierId(e.target.value)}
-                  style={{ marginBottom: 10 }}
-                >
-                  <option value="">Select a supplier</option>
-                  {suppliers.map((c) => (
-                    <option key={c._id} value={c._id}>{c.name} ({c.mobile})</option>
-                  ))}
-                </select>
+                <div style={{ marginBottom: 10 }}>
+                  <SearchableSelect
+                    className="invoice-meta-select"
+                    value={supplierId}
+                    onChange={setSupplierId}
+                    placeholder="Search a supplier..."
+                    options={suppliers.map((c) => ({
+                      value: c._id,
+                      label: c.name,
+                      sub: [c.mobile, c.gstin ? `GSTIN: ${c.gstin}` : ""].filter(Boolean).join(" · "),
+                    }))}
+                  />
+                </div>
                 <button type="button" className="invoice-party-dashed-btn" onClick={() => openPartyModal && openPartyModal()}>
                   <FiUserPlus />
                   <span>+ Add Party</span>
@@ -268,17 +310,24 @@ export default function PurchaseInvoiceCreatePage() {
             <tbody>
               {lines.map((l, i) => {
                 const base = (Number(l.price) || 0) * (Number(l.quantity) || 0);
-                const amount = Math.max(base - (Number(l.discount) || 0), 0);
+                const taxable = Math.max(base - (Number(l.discount) || 0), 0);
+                const amount = taxable + (taxable * (Number(l.gst) || 0)) / 100;
                 return (
                   <tr key={i}>
                     <td>{i + 1}</td>
-                    <td>
-                      <select className="invoice-item-input" value={l.product} onChange={(e) => onPickProduct(i, e.target.value)}>
-                        <option value="">Select product</option>
-                        {products.map((p) => (
-                          <option key={p._id} value={p._id}>{p.name}</option>
-                        ))}
-                      </select>
+                    <td style={{ minWidth: 200 }}>
+                      <SearchableSelect
+                        className="invoice-item-input"
+                        value={l.product}
+                        onChange={(val) => onPickProduct(i, val)}
+                        placeholder="Search product..."
+                        clearable
+                        options={products.map((p) => ({
+                          value: p._id,
+                          label: p.name,
+                          sub: [p.sku, p.brand?.name].filter(Boolean).join(" · "),
+                        }))}
+                      />
                     </td>
                     <td><input className="invoice-item-input" value={l.hsn} onChange={(e) => updateLine(i, { hsn: e.target.value })} /></td>
                     <td><input type="number" min="0" className="invoice-item-input" value={l.quantity} onChange={(e) => updateLine(i, { quantity: e.target.value })} /></td>
@@ -336,7 +385,7 @@ export default function PurchaseInvoiceCreatePage() {
           <div className="invoice-financials-card">
             <div className="invoice-calc-row">
               <span>Taxable Amount</span>
-              <strong>{inr(Math.max(totals.subtotal - totals.discount - totals.tax, 0))}</strong>
+              <strong>{inr(Math.max(totals.subtotal - totals.discount, 0))}</strong>
             </div>
             <div className="invoice-calc-row">
               <span>Total GST</span>

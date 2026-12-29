@@ -1,4 +1,4 @@
-// Login page. Cream form panel on the left (small logo + gold rule, serif
+﻿// Login page. Cream form panel on the left (small logo + gold rule, serif
 // "Welcome back", underlined fields, ink "Sign in" button) and a deep-ink
 // panel on the right holding a headline and the framed CRM illustration.
 // Framer Motion animates the entrance with a subtle stagger.
@@ -8,7 +8,7 @@ import { motion } from "framer-motion";
 import { FiMail, FiLock, FiEye, FiEyeOff } from "react-icons/fi";
 import { useAuth } from "../../../app/store/authStore";
 import illustration from "../../../assets/login-illustration.png";
-import logo from "../../../assets/logo.png";
+import LogoPlaceholder from "../../../components/LogoPlaceholder";
 import "./LoginPage.css";
 
 // Container staggers its children; each child fades + slides up.
@@ -62,7 +62,7 @@ export function LoginPage() {
           animate="show"
         >
           <motion.div className="login__brand" variants={item}>
-            <img className="login__logo" src={logo} alt="Garuda International" />
+            <LogoPlaceholder height={96} radius={16} />
           </motion.div>
 
           <motion.h1 className="login__title" variants={item}>
@@ -154,7 +154,7 @@ export function LoginPage() {
           <div className="login__frame">
             <span className="login__corner login__corner--tl" />
             <span className="login__corner login__corner--br" />
-            <img className="login__illustration" src={illustration} alt="Garuda CRM" />
+            <img className="login__illustration" src={illustration} alt="ABC CRM" />
           </div>
         </motion.div>
       </div> */}

@@ -1,4 +1,4 @@
-// Items / Products catalogue page with myBillBook architecture & KPIs
+﻿// Items / Products catalogue page with myBillBook architecture & KPIs
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FiEdit2, FiTrash2, FiBox, FiAlertTriangle, FiDollarSign, FiList, FiGrid } from "react-icons/fi";
@@ -324,7 +324,7 @@ export function ProductsPage() {
                   {p.name}
                 </div>
                 <div className="cat-card__meta">
-                  <span>{p.brand?.name || "Garuda"}</span>
+                  <span>{p.brand?.name || "ABC"}</span>
                   <span>{p.category?.name || "Appliances"}</span>
                 </div>
                 <div className="cat-card__code">

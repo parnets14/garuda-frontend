@@ -1,4 +1,4 @@
-// Parties / Customers list page with myBillBook architecture & KPIs
+﻿// Parties / Customers list page with myBillBook architecture & KPIs
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { PageHeader, DataTable, Button, Spinner, BulkUpload, ExportButton } from "../../../components";
@@ -99,7 +99,7 @@ export function CustomersPage() {
           {r.mobile && (
             <a
               href={`https://wa.me/91${r.mobile.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(
-                `Hello ${r.name}, greeting from Garuda Retail!`
+                `Hello ${r.name}, greeting from ABC!`
               )}`}
               target="_blank"
               rel="noreferrer"
@@ -108,16 +108,19 @@ export function CustomersPage() {
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
-                width: 28,
-                height: 28,
-                borderRadius: "50%",
-                background: "#25d366",
-                color: "#fff",
+                gap: 6,
+                padding: "6px 12px",
+                borderRadius: 8,
+                background: "#f0fdf4",
+                border: "1px solid #bbf7d0",
+                color: "#16a34a",
                 textDecoration: "none",
-                fontSize: "0.95rem",
+                fontSize: "0.82rem",
+                fontWeight: 600,
               }}
             >
               <FiMessageCircle />
+              <span>WhatsApp</span>
             </a>
           )}
         </div>

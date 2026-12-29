@@ -1,12 +1,12 @@
-// Public storefront shell: header (logo, search, nav, wishlist, cart) + footer.
+﻿// Public storefront shell: header (logo, search, nav, wishlist, cart) + footer.
 // Wraps all storefront routes and provides the cart/wishlist store.
 import { useState, useEffect } from "react";
 import { NavLink, Outlet, Link, useNavigate, useLocation } from "react-router-dom";
-import { FiHome, FiShoppingBag, FiMapPin, FiMail, FiShoppingCart, FiHeart, FiUser, FiLogOut, FiInfo, FiPhone, FiMenu, FiX, FiArrowLeft, FiFacebook, FiInstagram, FiTwitter, FiYoutube } from "react-icons/fi";
+import { FiHome, FiShoppingBag, FiMapPin, FiMail, FiShoppingCart, FiHeart, FiUser, FiLogOut, FiInfo, FiPhone, FiMenu, FiX, FiArrowLeft, FiArrowUp, FiArrowDown, FiFacebook, FiInstagram, FiTwitter, FiYoutube, FiFileText } from "react-icons/fi";
 import { StoreProvider, useStore } from "../store/StoreProvider";
 import { CustomerAuthProvider, useCustomerAuth } from "../store/CustomerAuthProvider";
 import SearchSuggestions from "./SearchSuggestions";
-import logo from "../../../assets/logo.png";
+import LogoPlaceholder from "../../../components/LogoPlaceholder";
 import "./storefront.css";
 
 const NAV_LINKS = [
@@ -30,7 +30,7 @@ function Header() {
     <header className="sf-header">
       <nav className="sf-nav">
         <Link to="/" className="sf-nav__brand" onClick={closeMenu}>
-          <img src={logo} alt="Garuda International" />
+          <LogoPlaceholder height={44} />
         </Link>
 
         <SearchSuggestions />
@@ -139,7 +139,7 @@ function Footer() {
         {/* Brand */}
         <div className="sf-footer__brand">
           <span className="sf-footer__logo">
-            <img src={logo} alt="Garuda International" />
+            <LogoPlaceholder height={44} />
           </span>
           <p className="sf-footer__about">
             Quality home appliances and more, delivered from our showrooms to your home.
@@ -178,13 +178,20 @@ function Footer() {
           <span className="sf-footer__contact"><FiMail /> support@garudainternational.com</span>
           <span className="sf-footer__contact"><FiMapPin /> Bengaluru, Karnataka, India</span>
         </div>
+
+        {/* Legal */}
+        <div className="sf-footer__col">
+          <h4>Legal</h4>
+          <Link to="/privacy-policy"><FiFileText /> Privacy Policy</Link>
+          <Link to="/terms"><FiFileText /> Terms &amp; Conditions</Link>
+        </div>
       </div>
 
       <div className="sf-footer__bar">
-        <span>© {new Date().getFullYear()} Garuda International. All rights reserved.</span>
+        <span>© {new Date().getFullYear()} ABC. All rights reserved.</span>
         <span className="sf-footer__barlinks">
-          <a href="#">Privacy Policy</a>
-          <a href="#">Terms of Service</a>
+          <Link to="/privacy-policy">Privacy Policy</Link>
+          <Link to="/terms">Terms &amp; Conditions</Link>
         </span>
       </div>
     </footer>
@@ -228,6 +235,40 @@ function ScrollToTop() {
   return null;
 }
 
+// Floating scroll helper: near the top it shows a DOWN arrow (jump to bottom); once
+// you've scrolled down it shows an UP arrow (jump to top). Smooth-scrolls either way.
+function ScrollButton() {
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    function onScroll() {
+      setScrolled(window.scrollY > 300);
+    }
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  function scrollTop() {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  function scrollBottom() {
+    window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+  }
+
+  return (
+    <button
+      type="button"
+      className="sf-scrollbtn"
+      onClick={scrolled ? scrollTop : scrollBottom}
+      aria-label={scrolled ? "Scroll to top" : "Scroll to bottom"}
+      title={scrolled ? "Back to top" : "Go to bottom"}
+    >
+      {scrolled ? <FiArrowUp /> : <FiArrowDown />}
+    </button>
+  );
+}
+
 export function StoreLayout() {
   return (
     <CustomerAuthProvider>
@@ -240,6 +281,7 @@ export function StoreLayout() {
             <Outlet />
           </main>
           <Footer />
+          <ScrollButton />
         </div>
       </StoreProvider>
     </CustomerAuthProvider>

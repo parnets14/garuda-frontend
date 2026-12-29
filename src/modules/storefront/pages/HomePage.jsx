@@ -6,6 +6,7 @@ import { HiSparkles } from "react-icons/hi";
 import { useShopProducts, useShopCategories, useShopTestimonials } from "../hooks/useShop";
 import ProductCard from "../components/ProductCard";
 import HeroBanner from "../components/HeroBanner";
+import { ProductGridSkeleton } from "../components/Skeleton";
 import { imageUrl } from "../utils";
 
 // Section identity map — same as the mobile app
@@ -113,7 +114,7 @@ function ProductRow({ title, params, viewAllTo }) {
     <section className="sf-section">
       <SectionHead title={title} viewAllTo={viewAllTo} />
       {isLoading ? (
-        <p>Loading...</p>
+        <ProductGridSkeleton count={4} />
       ) : (
         <div className="sf-grid">
           {items.map((p) => (

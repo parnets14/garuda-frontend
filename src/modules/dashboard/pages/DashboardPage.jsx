@@ -1,6 +1,19 @@
 // Executive Dashboard landing page.
 // KPI stat cards, quick action shortcuts, recent transactions, lead pipeline overview, and low-stock alerts.
 import { useNavigate } from "react-router-dom";
+import {
+  FiDollarSign,
+  FiClock,
+  FiPackage,
+  FiTarget,
+  FiUsers,
+  FiAlertTriangle,
+  FiShoppingCart,
+  FiFileText,
+  FiArchive,
+  FiRepeat,
+  FiBarChart2,
+} from "react-icons/fi";
 import { PageHeader, Card, Spinner, DataTable, Button } from "../../../components";
 import { useAuth } from "../../../app/store/authStore";
 import { useDashboard } from "../hooks/useDashboard";
@@ -35,12 +48,12 @@ export function DashboardPage() {
 
   const s = data?.stats || {};
   const cards = [
-    { label: "Total Revenue", value: inr(s.totalSales), icon: "💰", color: "#16a34a" },
-    { label: "Pending Collection", value: inr(s.pendingPayments), icon: "⏳", color: "#d97706" },
-    { label: "Total Orders", value: s.orders ?? 0, icon: "📦", color: "#2563eb" },
-    { label: "Active Leads", value: s.leads ?? 0, icon: "🎯", color: "#7c3aed" },
-    { label: "Registered Customers", value: s.customers ?? 0, icon: "👥", color: "#0891b2" },
-    { label: "Low Stock Alerts", value: s.lowStockCount ?? 0, icon: "⚠️", color: "#dc2626" },
+    { label: "Total Revenue", value: inr(s.totalSales), Icon: FiDollarSign, color: "#16a34a" },
+    { label: "Pending Collection", value: inr(s.pendingPayments), Icon: FiClock, color: "#d97706" },
+    { label: "Total Orders", value: s.orders ?? 0, Icon: FiPackage, color: "#2563eb" },
+    { label: "Active Leads", value: s.leads ?? 0, Icon: FiTarget, color: "#7c3aed" },
+    { label: "Registered Customers", value: s.customers ?? 0, Icon: FiUsers, color: "#0891b2" },
+    { label: "Low Stock Alerts", value: s.lowStockCount ?? 0, Icon: FiAlertTriangle, color: "#dc2626" },
   ];
 
   return (
@@ -87,7 +100,7 @@ export function DashboardPage() {
             whiteSpace: "nowrap",
           }}
         >
-          🛒 Quick Counter Billing (POS)
+          <FiShoppingCart /> Quick Counter Billing (POS)
         </button>
         <button
           type="button"
@@ -106,7 +119,7 @@ export function DashboardPage() {
             whiteSpace: "nowrap",
           }}
         >
-          📝 Create Quotation
+          <FiFileText /> Create Quotation
         </button>
         <button
           type="button"
@@ -125,7 +138,7 @@ export function DashboardPage() {
             whiteSpace: "nowrap",
           }}
         >
-          🏭 Stock Inward / Audits
+          <FiArchive /> Stock Inward / Audits
         </button>
         <button
           type="button"
@@ -144,7 +157,7 @@ export function DashboardPage() {
             whiteSpace: "nowrap",
           }}
         >
-          🚚 Inter-Store Transfers
+          <FiRepeat /> Inter-Store Transfers
         </button>
         <button
           type="button"
@@ -163,7 +176,7 @@ export function DashboardPage() {
             whiteSpace: "nowrap",
           }}
         >
-          📊 Reports & Analytics
+          <FiBarChart2 /> Reports & Analytics
         </button>
       </div>
 
@@ -174,7 +187,7 @@ export function DashboardPage() {
             <div className="dashboard__stat">
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <span className="dashboard__stat-label">{c.label}</span>
-                <span style={{ fontSize: "1.3rem" }}>{c.icon}</span>
+                <c.Icon style={{ fontSize: "1.3rem", color: c.color }} />
               </div>
               <span className="dashboard__stat-value" style={{ color: c.color }}>
                 {c.value}

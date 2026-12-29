@@ -1,4 +1,4 @@
-// Order Detail page - the interlink hub. Shows the order with tabs:
+﻿// Order Detail page - the interlink hub. Shows the order with tabs:
 //   Items / Payments / Delivery / Timeline
 // and lets you drive status, record a payment, and schedule a delivery in-context.
 import { useState } from "react";
@@ -390,7 +390,7 @@ export function OrderDetailPage() {
         <div className="printable-document" style={{ padding: "16px", backgroundColor: "#fff", color: "#1e293b", fontSize: "0.85rem", lineHeight: "1.4" }}>
           <div style={{ display: "flex", justifyContent: "space-between", borderBottom: "2px solid #334155", paddingBottom: 10, marginBottom: 12 }}>
             <div>
-              <h2 style={{ fontSize: "1.2rem", fontWeight: 800, margin: 0 }}>GARUDA LOGISTICS & DISPATCH</h2>
+              <h2 style={{ fontSize: "1.2rem", fontWeight: 800, margin: 0 }}>ABC LOGISTICS & DISPATCH</h2>
               <div style={{ fontSize: "0.8rem", color: "#64748b" }}>Dispatch from: {o.showroom?.name} ({o.showroom?.code})</div>
             </div>
             <div style={{ textAlign: "right" }}>

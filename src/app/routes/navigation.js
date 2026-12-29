@@ -102,18 +102,20 @@ export const navigation = [
           { label: "Debit Note", path: "/debit-notes", permission: "orders.view" },
         ],
       },
-      {
-        label: "POS Fast Billing",
-        path: "/orders/create",
-        icon: FiMonitor,
-        permission: "orders.create",
-      },
-      {
-        label: "Delivery Challan",
-        path: "/deliveries",
-        icon: FiTruck,
-        permission: "deliveries.view",
-      },
+      // POS Fast Billing — hidden from the sidebar for now.
+      // {
+      //   label: "POS Fast Billing",
+      //   path: "/orders/create",
+      //   icon: FiMonitor,
+      //   permission: "orders.create",
+      // },
+      // Delivery Challan — hidden from the sidebar for now.
+      // {
+      //   label: "Delivery Challan",
+      //   path: "/deliveries",
+      //   icon: FiTruck,
+      //   permission: "deliveries.view",
+      // },
     ],
   },
 
@@ -155,12 +157,13 @@ export const navigation = [
         icon: FiBarChart2,
         permission: "reports.view",
       },
-      {
-        label: "Notifications",
-        path: "/notifications",
-        icon: FiBell,
-        permission: "notifications.view",
-      },
+      // Notifications — hidden from the sidebar for now.
+      // {
+      //   label: "Notifications",
+      //   path: "/notifications",
+      //   icon: FiBell,
+      //   permission: "notifications.view",
+      // },
     ],
   },
   {
@@ -178,12 +181,13 @@ export const navigation = [
         icon: FiShield,
         permission: "roles.view",
       },
-      {
-        label: "Audit Logs",
-        path: "/audit-logs",
-        icon: FiActivity,
-        permission: "audit-logs.view",
-      },
+      // Audit Logs — hidden from the sidebar for now.
+      // {
+      //   label: "Audit Logs",
+      //   path: "/audit-logs",
+      //   icon: FiActivity,
+      //   permission: "audit-logs.view",
+      // },
       {
         label: "Business Settings",
         path: "/settings",

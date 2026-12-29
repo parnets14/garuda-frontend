@@ -1,4 +1,4 @@
-// My Account: view/edit profile + saved address, and order history. Requires a
+﻿// My Account: view/edit profile + saved address, and order history. Requires a
 // logged-in customer; redirects to the login page otherwise.
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -327,7 +327,7 @@ export function AccountPage() {
               <p>We may update this Privacy Policy from time to time. We will notify you of significant changes by posting a notice on our website or by email.</p>
 
               <h3>8. Contact Us</h3>
-              <p>If you have any questions about this Privacy Policy, please contact us at <strong>privacy@garuda.com</strong> or write to: Garuda Electronics, 104/150, Singapura Main Rd, Bengaluru, Karnataka 560097.</p>
+              <p>If you have any questions about this Privacy Policy, please contact us at <strong>privacy@garuda.com</strong> or write to: ABC, 104/150, Singapura Main Rd, Bengaluru, Karnataka 560097.</p>
             </div>
           </>
         )}
@@ -341,7 +341,7 @@ export function AccountPage() {
             <hr className="sf-account__rule" />
             <div className="sf-legal">
               <h3>1. Acceptance of Terms</h3>
-              <p>By accessing or using the Garuda website and services, you agree to be bound by these Terms and Conditions. If you do not agree, please do not use our services.</p>
+              <p>By accessing or using the ABC website and services, you agree to be bound by these Terms and Conditions. If you do not agree, please do not use our services.</p>
 
               <h3>2. Eligibility</h3>
               <p>You must be at least 18 years of age and capable of entering into a legally binding agreement to use our services. By registering, you confirm that all information provided is accurate and truthful.</p>
@@ -353,16 +353,16 @@ export function AccountPage() {
               <p>We accept payments via credit/debit cards, UPI, net banking, and other methods displayed at checkout. All transactions are encrypted and processed securely. We do not store your payment card details.</p>
 
               <h3>5. Shipping and Delivery</h3>
-              <p>Delivery timelines are estimates and may vary based on your location and product availability. Garuda is not liable for delays caused by third-party logistics partners, natural disasters, or other events beyond our control.</p>
+              <p>Delivery timelines are estimates and may vary based on your location and product availability. ABC is not liable for delays caused by third-party logistics partners, natural disasters, or other events beyond our control.</p>
 
               <h3>6. Returns and Refunds</h3>
               <p>Products may be returned within 7 days of delivery in their original condition and packaging. Refunds are processed within 5–7 business days after we receive and inspect the returned item. Certain products (opened electronics, consumables) are non-returnable.</p>
 
               <h3>7. Intellectual Property</h3>
-              <p>All content on this website, including logos, images, and text, is the property of Garuda Electronics and is protected by applicable intellectual property laws. Unauthorised use is strictly prohibited.</p>
+              <p>All content on this website, including logos, images, and text, is the property of ABC and is protected by applicable intellectual property laws. Unauthorised use is strictly prohibited.</p>
 
               <h3>8. Limitation of Liability</h3>
-              <p>To the maximum extent permitted by law, Garuda shall not be liable for any indirect, incidental, or consequential damages arising from the use of our products or services.</p>
+              <p>To the maximum extent permitted by law, ABC shall not be liable for any indirect, incidental, or consequential damages arising from the use of our products or services.</p>
 
               <h3>9. Governing Law</h3>
               <p>These Terms are governed by the laws of India. Any disputes shall be subject to the exclusive jurisdiction of the courts in Bengaluru, Karnataka.</p>

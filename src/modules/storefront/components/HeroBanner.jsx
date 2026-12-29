@@ -1,8 +1,9 @@
-// Home hero banner slider, driven by admin-managed banners. Auto-rotates when there
+﻿// Home hero banner slider, driven by admin-managed banners. Auto-rotates when there
 // is more than one. Falls back to a default hero when no banners are configured.
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useShopBanners } from "../hooks/useShop";
+import { HeroSkeleton } from "./Skeleton";
 import { imageUrl } from "../utils";
 
 export function HeroBanner() {
@@ -20,14 +21,16 @@ export function HeroBanner() {
   if (!isLoading && banners.length === 0) {
     return (
       <section className="sf-hero">
-        <h1>Garuda International</h1>
+        <h1>ABC</h1>
         <p>Quality home appliances and more, delivered from our showrooms to you.</p>
         <Link to="/shop" className="sf-btn">Shop Now</Link>
       </section>
     );
   }
 
-  if (isLoading || banners.length === 0) return null;
+  // Show a placeholder while loading so the page doesn't shift when the hero appears.
+  if (isLoading) return <HeroSkeleton />;
+  if (banners.length === 0) return null;
 
   const active = banners[index];
 

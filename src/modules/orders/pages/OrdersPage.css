@@ -75,6 +75,93 @@
   cursor: pointer;
 }
 
+/* Custom From / To date pickers */
+.sales-daterange {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sales-daterange label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid var(--color-line, #e5e7eb);
+  border-radius: 10px;
+  background: #fff;
+}
+.sales-daterange label span {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #8a8372;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.sales-daterange input {
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #1c1b17;
+  cursor: pointer;
+}
+
+/* Clear-filters pill (only shown when a filter is active) */
+.sales-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  background: #fef2f2;
+  color: #dc2626;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sales-clear:hover {
+  background: #fee2e2;
+  border-color: #dc2626;
+}
+
+/* Per-row action buttons */
+.sales-rowbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border: 1px solid #e0ce9f;
+  border-radius: 7px;
+  background: #fffdfa;
+  color: #8a6016;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sales-rowbtn:hover {
+  background: #fff6dc;
+  border-color: #c68629;
+}
+.sales-rowbtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Destructive row action (cancel) */
+.sales-rowbtn--danger {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #dc2626;
+}
+.sales-rowbtn--danger:hover {
+  background: #fee2e2;
+  border-color: #dc2626;
+}
+
 /* ── Table rows ── */
 .sales-table .sales-row {
   cursor: pointer;

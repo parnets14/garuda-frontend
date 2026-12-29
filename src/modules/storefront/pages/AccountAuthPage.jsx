@@ -1,4 +1,4 @@
-// Customer login / register: phone -> on-screen OTP -> verify. New customers then fill
+﻿// Customer login / register: phone -> on-screen OTP -> verify. New customers then fill
 // Name / Email / Address (Google autocomplete + "Detect my location"). Left side shows
 // the login-security animation.
 import { useEffect, useRef, useState } from "react";
@@ -143,7 +143,7 @@ export function AccountAuthPage() {
 
             {mode === "login" ? (
               <div className="sf-auth__switch">
-                <span>New to Garuda?</span>
+                <span>New to ABC?</span>
                 <button
                   type="button"
                   className="sf-auth__register"

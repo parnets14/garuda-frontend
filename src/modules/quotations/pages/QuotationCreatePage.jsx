@@ -15,10 +15,10 @@ import {
 import { useCustomers } from "../../customers/hooks/useCustomers";
 import { useProducts } from "../../products/hooks/useProducts";
 import { useShowrooms } from "../../showrooms/hooks/useShowrooms";
-import { useCreateQuotation } from "../hooks/useQuotations";
+import { useCreateQuotation, useNextQuotationNumber } from "../hooks/useQuotations";
 import { useUI } from "../../../app/store/uiStore";
 import { useCompany } from "../../../app/store/companyStore";
-import { Spinner } from "../../../components";
+import { Spinner, SearchableSelect } from "../../../components";
 import TaxInvoice from "../../orders/components/TaxInvoice";
 import "../../orders/pages/SalesInvoiceCreate.css";
 
@@ -58,8 +58,10 @@ export function QuotationCreatePage() {
     [customers, customerId]
   );
 
-  // Quotation meta
-  const [quotationNo] = useState(`QT-${Math.floor(100 + Math.random() * 900)}`);
+  // Quotation meta — the upcoming number comes from the backend counter (QT-0001,
+  // QT-0002, ...). It's assigned for real on save; this is just the preview.
+  const { data: nextQuotationNo } = useNextQuotationNumber();
+  const quotationNo = nextQuotationNo || "…";
   const [quotationDate, setQuotationDate] = useState(new Date().toISOString().split("T")[0]);
   const [showroom, setShowroom] = useState("");
 
@@ -257,19 +259,15 @@ export function QuotationCreatePage() {
                   </div>
                 ) : (
                   <>
-                    <select
-                      className="invoice-meta-select"
-                      value={customerId}
-                      onChange={(e) => setCustomerId(e.target.value)}
-                      style={{ marginBottom: 10 }}
-                    >
-                      <option value="">Select a party / customer</option>
-                      {customers.map((c) => (
-                        <option key={c._id} value={c._id}>
-                          {c.name} ({c.mobile})
-                        </option>
-                      ))}
-                    </select>
+                    <div style={{ marginBottom: 10 }}>
+                      <SearchableSelect
+                        className="invoice-meta-select"
+                        value={customerId}
+                        onChange={setCustomerId}
+                        placeholder="Search a party / customer..."
+                        options={customers.map((c) => ({ value: c._id, label: c.name, sub: c.mobile }))}
+                      />
+                    </div>
                     <button
                       type="button"
                       className="invoice-party-dashed-btn"
@@ -345,17 +343,19 @@ export function QuotationCreatePage() {
                     return (
                       <tr key={i}>
                         <td>{i + 1}</td>
-                        <td>
-                          <select
+                        <td style={{ minWidth: 200 }}>
+                          <SearchableSelect
                             className="invoice-item-input"
                             value={l.product}
-                            onChange={(e) => onPickProduct(i, e.target.value)}
-                          >
-                            <option value="">Select product</option>
-                            {products.map((p) => (
-                              <option key={p._id} value={p._id}>{p.name}</option>
-                            ))}
-                          </select>
+                            onChange={(val) => onPickProduct(i, val)}
+                            placeholder="Search product..."
+                            clearable
+                            options={products.map((p) => ({
+                              value: p._id,
+                              label: p.name,
+                              sub: [p.sku, p.brand?.name].filter(Boolean).join(" · "),
+                            }))}
+                          />
                         </td>
                         <td>
                           <input

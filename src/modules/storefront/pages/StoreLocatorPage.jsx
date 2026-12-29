@@ -1,4 +1,4 @@
-// Store locator — interactive Google Map with all showrooms as markers.
+﻿// Store locator — interactive Google Map with all showrooms as markers.
 // On load the browser is asked for location; the nearest store is highlighted
 // and scrolled into view in the sidebar list. Works gracefully when location
 // is denied (shows all stores, no "nearest" badge).
@@ -10,6 +10,7 @@ import {
   InfoWindow,
 } from "@react-google-maps/api";
 import { useStoreLocations } from "../hooks/useShop";
+import { StoreListSkeleton } from "../components/Skeleton";
 
 const MAPS_KEY = import.meta.env.VITE_GOOGLE_MAPS_KEY;
 
@@ -144,7 +145,7 @@ export function StoreLocatorPage() {
           Our Showrooms
         </h1>
         <p style={{ margin: 0, color: "#6b6250" }}>
-          Find the nearest Garuda showroom to visit us in person.
+          Find the nearest ABC showroom to visit us in person.
         </p>
       </div>
 
@@ -183,7 +184,7 @@ export function StoreLocatorPage() {
       )}
 
       {isLoading ? (
-        <p style={{ color: "#6b6250" }}>Loading showrooms…</p>
+        <StoreListSkeleton count={4} />
       ) : isError ? (
         <p style={{ color: "#c0392b" }}>Failed to load showrooms.</p>
       ) : stores.length === 0 ? (
@@ -285,7 +286,7 @@ export function StoreLocatorPage() {
           {/* ── Right: Google Map ── */}
           <div style={styles.mapWrap}>
             {!isLoaded ? (
-              <div style={styles.mapPlaceholder}>Loading map…</div>
+              <div className="sf-skel" style={{ width: "100%", height: "100%", borderRadius: 16 }} />
             ) : (
               <GoogleMap
                 mapContainerStyle={MAP_CONTAINER}

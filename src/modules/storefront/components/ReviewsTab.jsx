@@ -6,6 +6,7 @@ import { Link } from "react-router-dom";
 import { FiStar } from "react-icons/fi";
 import { api } from "../../../services";
 import { useCustomerAuth } from "../store/CustomerAuthProvider";
+import { ReviewsSkeleton } from "./Skeleton";
 import { imageUrl } from "../utils";
 
 function Stars({ value, onChange, size = 18 }) {
@@ -93,7 +94,7 @@ export function ReviewsTab({ productId, onCountChange }) {
     }
   }
 
-  if (loading) return <p className="sf-tabs__muted">Loading reviews...</p>;
+  if (loading) return <ReviewsSkeleton count={3} />;
 
   const { reviews = [], count = 0, average = 0, canReview, alreadyReviewed } = data || {};
 

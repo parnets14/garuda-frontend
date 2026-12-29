@@ -1,4 +1,4 @@
-// Business Settings / Manage Business Page
+﻿// Business Settings / Manage Business Page
 // Matches the myBillBook settings layout with interactive Logo & Signature Uploads, GSTIN, and Billing Address.
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
@@ -24,6 +24,7 @@ import { useCompany } from "../../../app/store/companyStore";
 import { useAuth } from "../../../app/store/authStore";
 import { imageUrl } from "../../storefront/utils";
 import "./BusinessSettings.css";
+import LogoPlaceholder from "../../../components/LogoPlaceholder";
 
 const INDIAN_STATES = [
   "Karnataka",
@@ -119,7 +120,7 @@ export function BusinessSettingsPage() {
       {/* 1. Left Navigation Sidebar */}
       <aside className="biz-settings-sidebar">
         <div className="biz-brand-header">
-          <img src={imageUrl(formData.logo) || defaultLogo} alt="Company Logo" className="biz-brand-logo-small" />
+          {formData.logo ? <img src={imageUrl(formData.logo)} alt="Company Logo" className="biz-brand-logo-small" /> : <LogoPlaceholder height={40} />}
           <div>
             <div className="biz-brand-title">{formData.businessName}</div>
             <div className="biz-brand-phone">{formData.phone}</div>
@@ -294,7 +295,7 @@ export function BusinessSettingsPage() {
                 onClick={() => logoInputRef.current?.click()}
                 title="Click to Upload Company Logo"
               >
-                <img src={imageUrl(formData.logo) || defaultLogo} alt="Company Logo" className="biz-logo-img" />
+                {formData.logo ? <img src={imageUrl(formData.logo)} alt="Company Logo" className="biz-logo-img" /> : <LogoPlaceholder height={80} radius={0} style={{ width: "100%", height: "100%" }} />}
                 <div className="biz-logo-overlay">
                   <FiUpload style={{ fontSize: "1.2rem", marginBottom: 2 }} />
                   <span>Upload Logo</span>
@@ -626,7 +627,7 @@ export function BusinessSettingsPage() {
                   name="accountHolder"
                   value={formData.accountHolder || ""}
                   onChange={handleChange}
-                  placeholder="e.g. Garuda International"
+                  placeholder="e.g. ABC"
                 />
               </div>
             </div>
@@ -665,7 +666,7 @@ export function BusinessSettingsPage() {
                 name="upiId"
                 value={formData.upiId || ""}
                 onChange={handleChange}
-                placeholder="e.g. garuda@kbl"
+                placeholder="e.g. ABC@kbl"
               />
               <p style={{ margin: "6px 0 0", fontSize: "0.78rem", color: "#787163" }}>
                 A UPI QR code is generated automatically from this ID on invoices. To use

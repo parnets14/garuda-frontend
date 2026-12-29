@@ -4,11 +4,12 @@
 // "PURCHASE". Changing the sales invoice never affects this and vice-versa.
 import { imageUrl } from "../../storefront/utils";
 import { numberToWords } from "../../../utils/numberToWords";
+import PaymentIcons from "../../orders/components/PaymentIcons";
 
 const num = (n) =>
   (Number(n) || 0).toLocaleString("en-IN", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 
-export default function PurchaseInvoiceDocument({ p, company }) {
+export default function PurchaseInvoiceDocument({ p, company, title = "PURCHASE", numberLabel = "Purchase No." }) {
   const c = company || {};
   const supplier = p.supplier || {};
   const warehouse = p.warehouse || {};
@@ -42,17 +43,17 @@ export default function PurchaseInvoiceDocument({ p, company }) {
     const qty = it.quantity || 1;
     const gross = (it.price || 0) * qty;
     const disc = it.discount || 0;
-    const net = Math.max(gross - disc, 0);
+    // Purchase rate is tax-exclusive: taxable = net, GST added on top.
+    const taxable = Math.max(gross - disc, 0);
     const gstRate = it.gst || it.product?.gst || 0;
-    const taxable = gstRate > 0 ? net / (1 + gstRate / 100) : net;
-    const taxAmt = net - taxable;
+    const taxAmt = (taxable * gstRate) / 100;
     return {
       name: it.name || it.product?.name || "Item",
       hsn: it.hsn || it.product?.hsn || "-",
       unit: it.unit || it.product?.unit || "PCS",
       qty,
       rate: it.price || 0,
-      amount: net,
+      amount: taxable, // AMOUNT column = taxable value (pre-tax), like the reference
       gstRate,
       taxable,
       taxAmt,
@@ -75,12 +76,19 @@ export default function PurchaseInvoiceDocument({ p, company }) {
   const hsnRows = Object.values(hsnMap);
 
   const invoiceNo = p.number || "-";
-  const invoiceDate = p.invoiceDate || p.createdAt;
+  const invoiceDate = p.invoiceDate || p.noteDate || p.returnDate || p.createdAt;
   const dateStr = invoiceDate ? new Date(invoiceDate).toLocaleDateString("en-GB") : "-";
   const placeOfSupply = supplier.state || c.state || "";
 
   const supAddr = [seller.city, seller.state, seller.pincode].filter(Boolean).join(", ");
   const buyerAddr = [buyer.city, buyer.state, buyer.pincode].filter(Boolean).join(", ");
+
+  // Our company's Payment QR (custom upload wins, else generate from UPI id).
+  const upiQrSrc = c.customQrImage
+    ? imageUrl(c.customQrImage)
+    : c.upiId
+      ? `https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(`upi://pay?pa=${c.upiId}&pn=${c.businessName || ""}&am=${p.grandTotal || 0}&cu=INR`)}`
+      : null;
 
   const bd = { border: "1px solid #333", padding: "4px 8px", fontSize: "0.72rem" };
   const bdRight = { ...bd, textAlign: "right" };
@@ -89,7 +97,7 @@ export default function PurchaseInvoiceDocument({ p, company }) {
   return (
     <div className="printable-document" style={{ background: "#fff", color: "#111", fontSize: "0.72rem", lineHeight: 1.35 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 4 }}>
-        <strong style={{ fontSize: "0.8rem" }}>PURCHASE</strong>
+        <strong style={{ fontSize: "0.8rem" }}>{title}</strong>
         <span style={{ border: "1px solid #999", padding: "1px 8px", fontSize: "0.68rem", color: "#555" }}>ORIGINAL FOR RECIPIENT</span>
       </div>
 
@@ -116,11 +124,11 @@ export default function PurchaseInvoiceDocument({ p, company }) {
             <td style={{ ...bd, verticalAlign: "top" }}>
               <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
                 <div>
-                  <div style={{ color: "#555" }}>Purchase No.</div>
+                  <div style={{ color: "#555" }}>{numberLabel}</div>
                   <div style={{ fontWeight: 700 }}>{invoiceNo}</div>
                 </div>
                 <div>
-                  <div style={{ color: "#555" }}>Purchase Date</div>
+                  <div style={{ color: "#555" }}>Date</div>
                   <div style={{ fontWeight: 700 }}>{dateStr}</div>
                 </div>
               </div>
@@ -295,6 +303,73 @@ export default function PurchaseInvoiceDocument({ p, company }) {
                   </tr>
                 </tbody>
               </table>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      {/* Footer: our company's Bank Details + Payment QR (same as the sales invoice). */}
+      <table style={{ width: "100%", borderCollapse: "collapse", borderTop: "none" }}>
+        <tbody>
+          <tr>
+            <td style={{ ...bd, width: "62%", verticalAlign: "top", padding: "8px 10px" }}>
+              <div style={{ fontWeight: 700, marginBottom: 6 }}>Bank Details</div>
+              <table style={{ borderCollapse: "collapse" }}>
+                <tbody>
+                  <tr>
+                    <td style={{ color: "#555", padding: "2px 16px 2px 0", verticalAlign: "top" }}>Name</td>
+                    <td style={{ fontWeight: 600, padding: "2px 0" }}>{c.accountHolder || c.businessName || "-"}</td>
+                  </tr>
+                  <tr>
+                    <td style={{ color: "#555", padding: "2px 16px 2px 0", verticalAlign: "top" }}>IFSC Code</td>
+                    <td style={{ fontWeight: 600, padding: "2px 0" }}>{c.ifsc || "-"}</td>
+                  </tr>
+                  <tr>
+                    <td style={{ color: "#555", padding: "2px 16px 2px 0", verticalAlign: "top" }}>Account No</td>
+                    <td style={{ fontWeight: 600, padding: "2px 0" }}>{c.accountNumber || "-"}</td>
+                  </tr>
+                  <tr>
+                    <td style={{ color: "#555", padding: "2px 16px 2px 0", verticalAlign: "top" }}>Bank</td>
+                    <td style={{ fontWeight: 600, padding: "2px 0" }}>{[c.bankName, c.branch].filter(Boolean).join(", ") || "-"}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </td>
+            <td style={{ ...bd, verticalAlign: "top", padding: "8px 10px" }}>
+              <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+                <div>
+                  <div style={{ fontWeight: 700, marginBottom: 6 }}>Payment QR Code</div>
+                  {c.upiId ? (
+                    <>
+                      <div style={{ color: "#555" }}>UPI ID:</div>
+                      <div style={{ fontWeight: 600, marginBottom: 8 }}>{c.upiId}</div>
+                      <PaymentIcons size={18} />
+                    </>
+                  ) : (
+                    <div style={{ color: "#999", fontSize: "0.68rem" }}>Set UPI ID in Settings</div>
+                  )}
+                </div>
+                {upiQrSrc ? (
+                  <img src={upiQrSrc} alt="Payment QR" style={{ height: 84, width: 84, objectFit: "contain", flexShrink: 0 }} />
+                ) : null}
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      {/* Authorised signatory */}
+      <table style={{ width: "100%", borderCollapse: "collapse", borderTop: "none" }}>
+        <tbody>
+          <tr>
+            <td style={{ ...bd, textAlign: "right", paddingTop: 10 }}>
+              <div>For <strong>{buyer.name}</strong></div>
+              {c.signature ? (
+                <img src={imageUrl(c.signature)} alt="signature" style={{ height: 40, objectFit: "contain", marginTop: 6 }} />
+              ) : (
+                <div style={{ height: 40 }} />
+              )}
+              <div style={{ marginTop: 4 }}>Authorised Signatory</div>
             </td>
           </tr>
         </tbody>

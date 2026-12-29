@@ -1,4 +1,4 @@
-// Central Company / Business Settings store, persisted to the backend
+﻿// Central Company / Business Settings store, persisted to the backend
 // (CompanySettings singleton) with a localStorage cache for instant first paint.
 // Stores Company Logo, GSTIN, Billing Address, PAN, Phone, Signature, Bank/UPI, etc.
 import { createContext, useContext, useState, useEffect, useCallback } from "react";
@@ -9,7 +9,7 @@ const COMPANY_STORAGE_KEY = "garuda_company_settings_v2";
 
 const DEFAULT_COMPANY_SETTINGS = {
   logo: "",
-  businessName: "Garuda International",
+  businessName: "ABC",
   phone: "",
   email: "",
   billingAddress: "",
@@ -76,7 +76,7 @@ export function CompanyProvider({ children }) {
       const { data } = await api.get("/company-settings");
       if (data?.item) setCompany(normalize(data.item));
     } catch {
-      // Not logged in / no permission / offline — keep cached values.
+      // Not logged in / no permission / offline â€” keep cached values.
     } finally {
       setLoading(false);
     }

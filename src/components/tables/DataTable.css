@@ -15,8 +15,14 @@
 .data-table td {
   text-align: left;
   padding: 12px 16px;
-  border-bottom: 1px solid var(--color-border);
+  /* Clear separator line between rows. */
+  border-bottom: 1px solid #e8dfc7;
   color: var(--color-text);
+}
+
+/* No trailing line under the last row. */
+.data-table tbody tr:last-child td {
+  border-bottom: none;
 }
 
 .data-table th {

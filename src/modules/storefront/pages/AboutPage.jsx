@@ -1,4 +1,4 @@
-// About Us — dynamic storefront page. Content (images + text) is admin-editable
+﻿// About Us — dynamic storefront page. Content (images + text) is admin-editable
 // via the CMS; live stats (products, brands, showrooms) come from the shop API.
 import { Link } from "react-router-dom";
 import {
@@ -23,14 +23,14 @@ const FEATURES = [
 
 // Fallback content when the admin hasn't set anything yet.
 const FALLBACK = {
-  aboutTitle: "Welcome to Garuda International",
+  aboutTitle: "Welcome to ABC",
   aboutBody:
     "A trusted retailer of home appliances — from small essentials like grinders, kettles and pressure cookers, to large appliances like refrigerators, televisions and washing machines.\n\nQuality products from leading brands, fair and transparent pricing, and a shopping experience that's simple whether you visit a showroom or shop online.",
   aboutImage: "https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=900&q=80",
   storyHeading: "15+ Years of Trust",
   storyBadge: "Established 2000",
   storyBody:
-    "Garuda International began in 2000 as a single neighbourhood appliance store with one simple belief — that every home deserves quality products at honest prices, backed by service you can rely on.\n\nOver 15+ years, we've grown into multiple showrooms and a thriving online store, serving thousands of happy families across the region.",
+    "ABC began in 2000 as a single neighbourhood appliance store with one simple belief — that every home deserves quality products at honest prices, backed by service you can rely on.\n\nOver 15+ years, we've grown into multiple showrooms and a thriving online store, serving thousands of happy families across the region.",
   storyImage: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=900&q=80",
   vision:
     "To be the region's most trusted name in home appliances — the first choice for every family looking for quality, value and dependable service.",
@@ -77,7 +77,7 @@ export function AboutPage() {
       {/* About Us: image left, content right */}
       <section className="sf-about__split">
         <div className="sf-about__split-img">
-          <img src={imageUrl(c.aboutImage)} alt="About Garuda International" loading="lazy" />
+          <img src={imageUrl(c.aboutImage)} alt="About ABC" loading="lazy" />
         </div>
         <div className="sf-about__split-body">
           <span className="sf-about__eyebrow">About Us</span>
@@ -104,11 +104,11 @@ export function AboutPage() {
         })}
       </section>
 
-      {/* Why Garuda */}
+      {/* Why ABC */}
       <section className="sf-about__why">
         <div className="sf-about__section-head">
           <span className="sf-about__eyebrow">Why Choose Us</span>
-          <h2>Why Garuda International?</h2>
+          <h2>Why ABC?</h2>
           <p>Everything we do is built around making your appliance shopping simple, safe and satisfying.</p>
         </div>
         <div className="sf-about__features">

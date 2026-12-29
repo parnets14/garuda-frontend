@@ -12,6 +12,29 @@ export function useQuotations(params = {}) {
   });
 }
 
+export function useQuotation(id) {
+  return useQuery({
+    enabled: Boolean(id),
+    queryKey: ["quotation", id],
+    queryFn: async () => {
+      const data = await quotationService.get(id);
+      return data.item;
+    },
+  });
+}
+
+// Peek the upcoming quotation number for the create form (does NOT consume it).
+export function useNextQuotationNumber() {
+  return useQuery({
+    queryKey: ["quotations", "next-number"],
+    queryFn: async () => {
+      const { data } = await api.get("/quotations/next-number");
+      return data.number;
+    },
+    staleTime: 0,
+  });
+}
+
 export function useCreateQuotation() {
   const qc = useQueryClient();
   return useMutation({

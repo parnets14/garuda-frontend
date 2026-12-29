@@ -10,6 +10,7 @@ export { default as Button } from "./common/Button";
 export { default as Card } from "./common/Card";
 export { default as PageHeader } from "./common/PageHeader";
 export { default as ComingSoon } from "./common/ComingSoon";
+export { default as SearchableSelect } from "./common/SearchableSelect";
 export { default as Spinner } from "./common/Spinner";
 export { default as Tabs } from "./common/Tabs";
 export { default as BulkUpload } from "./common/BulkUpload";

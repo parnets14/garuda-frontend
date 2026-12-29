@@ -1,4 +1,4 @@
-// Create Sales Invoice Page - myBillBook architecture with Garuda Warm Cream & Gold Theme
+﻿// Create Sales Invoice Page - myBillBook architecture with ABC Warm Cream & Gold Theme
 import { useState, useMemo, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -31,6 +31,7 @@ import { useCompany } from "../../../app/store/companyStore";
 import { FiSettings, FiCamera } from "react-icons/fi";
 import { numberToWords } from "../../../utils/numberToWords";
 import TaxInvoice from "../components/TaxInvoice";
+import { SearchableSelect } from "../../../components";
 import "./SalesInvoiceCreate.css";
 
 const inr = (n) => `₹${(Number(n) || 0).toLocaleString("en-IN")}`;
@@ -119,13 +120,13 @@ export function OrderCreatePage() {
     accountNumber: "2652000100008401",
     ifsc: "KARB0000244",
     bankName: "Karnataka Bank, Indiranagar Branch",
-    holderName: "GARUDA ELECTRONICS & RETAIL PVT LTD",
+    holderName: "ABC PVT LTD",
   });
   const [editBankModal, setEditBankModal] = useState(false);
 
   // UPI & QR Code (Supports Custom Upload + Generated QR)
   const [showUpi, setShowUpi] = useState(true);
-  const [upiId, setUpiId] = useState("garuda@kbl");
+  const [upiId, setUpiId] = useState("ABC@kbl");
   const [customQrImage, setCustomQrImage] = useState(null);
 
   // Bottom Right: Financials
@@ -144,7 +145,7 @@ export function OrderCreatePage() {
 
   // Signature
   const [signatureImage, setSignatureImage] = useState(null);
-  const [signatoryName, setSignatoryName] = useState("For Garuda Retail");
+  const [signatoryName, setSignatoryName] = useState("For ABC");
 
   // Barcode / Quick SKU Entry
   const [barcodePrompt, setBarcodePrompt] = useState(false);
@@ -877,20 +878,20 @@ export function OrderCreatePage() {
                     return (
                       <tr key={idx}>
                         <td style={{ fontWeight: 700, color: "#8c826c" }}>{idx + 1}</td>
-                        <td>
+                        <td style={{ minWidth: 220 }}>
                           <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                            <select
+                            <SearchableSelect
                               className="invoice-item-input"
                               value={it.product}
-                              onChange={(e) => handleProductSelect(idx, e.target.value)}
-                            >
-                              <option value="">-- Choose Product / Item --</option>
-                              {products.map((p) => (
-                                <option key={p._id} value={p._id}>
-                                  {p.name} ({p.sku}) · ₹{p.sellingPrice || p.mrp}
-                                </option>
-                              ))}
-                            </select>
+                              onChange={(val) => handleProductSelect(idx, val)}
+                              placeholder="Search product..."
+                              clearable
+                              options={products.map((p) => ({
+                                value: p._id,
+                                label: p.name,
+                                sub: [p.sku, p.sellingPrice ? `₹${p.sellingPrice}` : p.mrp ? `₹${p.mrp}` : ""].filter(Boolean).join(" · "),
+                              }))}
+                            />
                             <input
                               type="text"
                               className="invoice-item-input"

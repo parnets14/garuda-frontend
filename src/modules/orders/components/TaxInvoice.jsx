@@ -1,4 +1,4 @@
-// Shared GST Tax Invoice (ParNets-style). Dynamic from company settings + the
+﻿// Shared GST Tax Invoice (ParNets-style). Dynamic from company settings + the
 // fulfilling store's details. Used by both the order detail modal and the
 // dedicated full-page invoice view.
 import { imageUrl } from "../../storefront/utils";
@@ -11,7 +11,7 @@ const num = (n) =>
 export default function TaxInvoice({ o, company, balance, docTitle = "TAX INVOICE" }) {
   const c = company || {};
   const store = o.showroom || {};
-  // Seller on the invoice = the GARUDA company (from Settings). Company details
+  // Seller on the invoice = the ABC company (from Settings). Company details
   // always win; the store only fills a gap if a company field is blank.
   const seller = {
     name: c.businessName || store.name || "Company Name",

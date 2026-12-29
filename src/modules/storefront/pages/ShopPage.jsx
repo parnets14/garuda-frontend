@@ -6,6 +6,7 @@ import { useSearchParams } from "react-router-dom";
 import { FiChevronDown, FiChevronUp, FiSliders, FiX } from "react-icons/fi";
 import { useShopProducts, useShopCategories, useShopBrands } from "../hooks/useShop";
 import ProductCard from "../components/ProductCard";
+import { ProductGridSkeleton } from "../components/Skeleton";
 
 // A collapsible filter group with a chevron header.
 function FilterGroup({ title, defaultOpen = true, children }) {
@@ -163,7 +164,7 @@ export function ShopPage() {
         </div>
 
         {isLoading ? (
-          <p>Loading products...</p>
+          <ProductGridSkeleton count={9} />
         ) : isError ? (
           <p style={{ color: "#c0392b" }}>Failed to load products.</p>
         ) : items.length === 0 ? (
